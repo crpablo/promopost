@@ -125,6 +125,14 @@ async function main() {
         '--disable-blink-features=AutomationControlled',
         '--no-sandbox',
         '--disable-setuid-sandbox',
+        // Perfil é descartado inteiro no fim de cada execução (nunca
+        // reaproveitado), então o disk cache padrão do Chromium (GPU cache,
+        // Code Cache, cache de página) não tem nenhum valor — só gera
+        // escrita em disco à toa. Confirmado em produção: ~210GB escritos
+        // em 3 semanas de scrapes sem nenhum dado útil sobrando no disco
+        // depois (2026-12-02).
+        '--disk-cache-size=1',
+        '--media-cache-size=1',
       ],
     });
     const context = await browser.newContext({
